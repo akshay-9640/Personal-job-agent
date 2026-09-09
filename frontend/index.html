@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Personal Job Agent</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f5fb;
+    --surface: #ffffff;
+    --surface-alt: #f7f8fd;
+    --border: #e6e8f5;
+    --text: #1f2338;
+    --muted: #6b7089;
+    --accent: #6d5ef8;
+    --accent-2: #4f46e5;
+    --accent-soft: #eeecff;
+    --accent-contrast: #ffffff;
+    --good: #16a34a; --good-soft: #e8faf0;
+    --warn: #d97706; --warn-soft: #fff4e0;
+    --bad: #e11d48; --bad-soft: #fde8ee;
+    --info: #0ea5e9; --info-soft: #e6f7ff;
+    --shadow: 0 1px 2px rgba(30,35,70,.04), 0 4px 16px rgba(30,35,70,.06);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar { width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 20px 18px 16px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--info));
+    color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+  .brand-name { font-weight: 700; font-size: 14px; }
+  .brand-sub { color: var(--muted); font-size: 11px; }
+
+  nav.tabs { display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; flex: 1; overflow-y: auto; }
+  nav.tabs button { border: none; background: none; color: var(--muted); padding: 10px 12px;
+    font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; border-radius: 10px;
+    text-align: left; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  nav.tabs button .tab-icon { font-size: 15px; }
+  nav.tabs button:hover { background: var(--surface-alt); color: var(--text); }
+  nav.tabs button.active { color: var(--accent-2); background: var(--accent-soft); font-weight: 700; }
+
+  .sidebar-footer { padding: 14px 18px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
+
+  .content { flex: 1; min-width: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 32px 60px; display: grid; gap: 20px; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel { display: grid; gap: 20px; }
+  .tab-panel > h1 { margin: 0; font-size: 20px; }
+  .tab-panel > .subtitle { margin: -14px 0 0; color: var(--muted); font-size: 13px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); }
+  .panel h2 { margin: 0 0 14px; font-size: 15px; font-weight: 700; }
+  .section-label { margin: 0 0 10px; font-size: 12px; color: var(--accent-2); text-transform: uppercase;
+    letter-spacing: .04em; font-weight: 700; }
+  .hint { color: var(--muted); font-size: 12.5px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 500; }
+  input, textarea, select { width: 100%; padding: 9px 11px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  input.compact { padding: 7px 10px; }
+  textarea { min-height: 80px; resize: vertical; }
+  button { cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); padding: 9px 15px; border-radius: 9px; font: inherit; font-weight: 600; font-size: 13px;
+    transition: filter .12s ease, transform .04s ease; }
+  button:hover { filter: brightness(0.97); }
+  button:active { transform: scale(.98); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+  button.primary:hover { filter: brightness(1.06); }
+  button.danger { border-color: var(--bad-soft); color: var(--bad); background: var(--bad-soft); }
+  button.ghost { border-color: transparent; background: none; font-weight: 500; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row.between { justify-content: space-between; }
+
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  .filter-bar input { flex: 1; min-width: 220px; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--text);
+    font-weight: 500; white-space: nowrap; cursor: pointer; }
+  .toggle input { width: auto; margin: 0; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 5px 12px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent-2); }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-2); }
+  .chip .count { opacity: .65; font-weight: 500; margin-left: 4px; }
+
+  .feed { margin-top: 14px; display: grid; gap: 8px; }
+  .feed-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .feed-row .title { font-weight: 600; font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .feed-row .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .feed-row.dim { opacity: .55; }
+
+  .dropzone { display: block; border: 2px dashed var(--accent); background: var(--accent-soft); border-radius: 12px;
+    padding: 26px; text-align: center; cursor: pointer; margin: 0; color: var(--text); }
+  .dropzone.over { background: #e3e0ff; }
+  .dz-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .checklist { margin-top: 12px; display: grid; gap: 8px; }
+  .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px;
+    background: var(--warn-soft); border: 1px solid #f5dfb3; font-size: 13px; cursor: pointer; }
+  .check-item.done { background: var(--good-soft); border-color: #bfe8cf; cursor: default; }
+  .check-item b { display: block; }
+  .check-item .why { color: var(--muted); font-size: 12px; }
+  .needs-attention { border-color: var(--warn) !important; background: var(--warn-soft) !important; }
+
+  .hero { background: linear-gradient(135deg, var(--accent), var(--info)); color: #fff; border-radius: var(--radius);
+    padding: 26px 28px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+    gap: 20px; flex-wrap: wrap; }
+  .hero h2 { margin: 0 0 6px; font-size: 18px; }
+  .hero p { margin: 0; opacity: .92; font-size: 13.5px; }
+  .hero button { background: #fff; color: var(--accent-2); border-color: #fff; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .kpi-card { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px;
+    padding: 16px; background: var(--surface); box-shadow: var(--shadow); }
+  .kpi-card.tone-good { border-left-color: var(--good); }
+  .kpi-card.tone-warn { border-left-color: var(--warn); }
+  .kpi-card.tone-bad { border-left-color: var(--bad); }
+  .kpi-card.tone-muted { border-left-color: var(--muted); }
+  .kpi-card .value { font-size: 28px; font-weight: 800; }
+  .kpi-card .label { color: var(--muted); font-size: 12px; margin-top: 3px; font-weight: 500; }
+
+  .jobs-list { display: grid; gap: 14px; }
+  .job-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); }
+  .job-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .job-card .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge.draft { color: var(--muted); background: var(--surface-alt); }
+  .badge.tailoring, .badge.filling, .badge.submitting { color: var(--warn); background: var(--warn-soft); }
+  .badge.tailored { color: var(--info); background: var(--info-soft); }
+  .badge.filled { color: var(--warn); background: var(--warn-soft); }
+  .badge.submitted { color: var(--good); background: var(--good-soft); }
+  .badge.rejected { color: var(--muted); background: var(--surface-alt); }
+  .badge.failed { color: var(--bad); background: var(--bad-soft); }
+  .badge.ats { color: var(--accent-2); background: var(--accent-soft); }
+
+  .match-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .match-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .match-pill.good { color: var(--good); background: var(--good-soft); }
+  .match-pill.warn { color: var(--warn); background: var(--warn-soft); }
+  .match-pill.bad { color: var(--bad); background: var(--bad-soft); }
+  .match-pill.unscored { color: var(--muted); background: var(--surface-alt); }
+  .match-notes { color: var(--muted); font-size: 12.5px; }
+
+  details { margin-top: 10px; }
+  details.panel { margin-top: 0; }
+  details.panel > summary { font-size: 14px; font-weight: 700; color: var(--text); }
+  summary { cursor: pointer; font-size: 13px; color: var(--accent-2); font-weight: 600; }
+  pre { white-space: pre-wrap; font-size: 12.5px; background: var(--surface-alt); padding: 12px; border-radius: 9px;
+    border: 1px solid var(--border); }
+  .missing { color: var(--bad); font-size: 12px; background: var(--bad-soft); padding: 8px 10px; border-radius: 8px; margin-top: 8px; }
+  .error-text { color: var(--bad); font-size: 12px; margin-top: 8px; background: var(--bad-soft); padding: 8px 10px; border-radius: 8px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+    border: 1px solid var(--text); padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 10;
+    box-shadow: var(--shadow); max-width: 420px; }
+  img.screenshot { max-width: 100%; border-radius: 9px; border: 1px solid var(--border); margin-top: 8px; }
+
+  .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kanban-col { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-alt); }
+  .kanban-col h4 { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .03em; font-weight: 700; display: flex; justify-content: space-between; }
+  .kanban-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+    font-size: 12.5px; margin-bottom: 7px; box-shadow: var(--shadow); }
+
+  table.sheet { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.sheet th, table.sheet td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.sheet th { cursor: pointer; color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase;
+    letter-spacing: .02em; position: sticky; top: 0; background: var(--surface); }
+  table.sheet th:hover { color: var(--accent-2); }
+  table.sheet tbody tr:hover { background: var(--surface-alt); }
+  .table-wrap { overflow-x: auto; }
+
+  .chat-log { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; padding: 4px; }
+  .chat-msg { padding: 10px 14px; border-radius: 14px; font-size: 13px; max-width: 80%; }
+  .chat-msg.user { background: var(--accent); color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
+  .chat-msg.assistant { background: var(--surface-alt); border: 1px solid var(--border); justify-self: start;
+    border-bottom-left-radius: 4px; }
+
+  .tag-select { padding: 3px 8px; font-size: 12px; border-radius: 999px; }
+  code { background: var(--surface-alt); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">JA</div>
+    <div>
+      <div class="brand-name">Job Agent</div>
+      <div class="brand-sub">Personal assistant</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active"><span class="tab-icon">📊</span>Dashboard</button>
+    <button data-tab="browse-jobs"><span class="tab-icon">🔍</span>Browse Jobs</button>
+    <button data-tab="tracker"><span class="tab-icon">🗂️</span>Tracker</button>
+    <button data-tab="networking"><span class="tab-icon">🤝</span>Networking</button>
+    <button data-tab="research"><span class="tab-icon">🧭</span>Research</button>
+    <button data-tab="assistant"><span class="tab-icon">💬</span>Assistant</button>
+    <button data-tab="profile"><span class="tab-icon">👤</span>Profile</button>
+    <button data-tab="settings"><span class="tab-icon">⚙️</span>Settings</button>
+  </nav>
+  <div class="sidebar-footer">Local-only. Nothing auto-submits.</div>
+</aside>
+<div class="content">
+<main>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="tab-panel" id="tab-dashboard">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Your pipeline at a glance.</p>
+    <div id="dash-hero"></div>
+    <section class="panel">
+      <h2>Overview</h2>
+      <div class="kpi-grid" id="dash-kpis"></div>
+    </section>
+  </section>
+
+  <!-- ================= BROWSE JOBS ================= -->
+  <section class="tab-panel" id="tab-browse-jobs" hidden>
+    <h1>Browse Jobs</h1>
+    <p class="subtitle">A live feed ranked against your resume — filter it down, then import what's worth pursuing.</p>
+
+    <section class="panel">
+      <div class="row between">
+        <h2 style="margin:0">Discover</h2>
+        <span class="hint" id="bj-rank-caption"></span>
+      </div>
+      <div class="filter-bar" style="margin-top:14px">
+        <input id="bj-feed-search" class="compact" placeholder="Filter titles or locations — e.g. backend, data, London…" />
+        <label class="toggle"><input type="checkbox" id="bj-relevant-only" checked /> Relevant to my resume only</label>
+        <button onclick="window.__pja.browseJobs.loadBoard(true)">Refresh</button>
+        <button class="primary" onclick="window.__pja.browseJobs.importShown()">Import all shown</button>
+      </div>
+      <div class="chips" id="bj-country-chips"></div>
+      <div id="bj-board-list" class="feed"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row between">
+        <h2 style="margin:0">Your jobs</h2>
+        <input id="bj-search" class="compact" placeholder="Search your jobs…" style="max-width:320px" />
+      </div>
+      <div class="jobs-list" id="bj-list" style="margin-top:14px"><p class="hint">No jobs yet.</p></div>
+    </section>
+
+    <details class="panel">
+      <summary>Add a job manually (any Greenhouse, Lever, or Workday posting)</summary>
+      <div class="row">
+        <div style="flex:1"><label>Company</label><input id="j-company" /></div>
+        <div style="flex:1"><label>Title</label><input id="j-title" /></div>
+        <div style="flex:1">
+          <label>ATS</label>
+          <select id="j-ats">
+            <option value="greenhouse">Greenhouse</option>
+            <option value="lever">Lever</option>
+            <option value="workday">Workday (partial support -- single step only)</option>
+          </select>
+        </div>
+      </div>
+      <label>Posting URL</label>
+      <input id="j-url" placeholder="https://boards.greenhouse.io/acme/jobs/12345 or https://jobs.lever.co/acme/..." />
+      <label>Job description (paste it -- used for tailoring and match scoring)</label>
+      <textarea id="j-desc"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" onclick="window.__pja.browseJobs.addJob()">Add job</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= TRACKER ================= -->
+  <section class="tab-panel" id="tab-tracker" hidden>
+    <h1>Tracker</h1>
+    <p class="subtitle">Every application, by status — board or spreadsheet.</p>
+    <section class="panel">
+      <div class="row between">
+        <h2 style="margin:0">Application tracker</h2>
+        <div class="row">
+          <button id="tracker-board-btn" class="primary" onclick="window.__pja.tracker.showBoard()">Board</button>
+          <button id="tracker-sheet-btn" onclick="window.__pja.tracker.showSheet()">Sheet</button>
+          <button onclick="window.__pja.tracker.exportCsv()">Export CSV</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="tracker-board-view">
+      <div class="kanban-board" id="tracker-board"></div>
+    </section>
+    <section class="panel" id="tracker-sheet-view" hidden>
+      <div class="table-wrap">
+        <table class="sheet" id="tracker-table">
+          <thead><tr>
+            <th data-key="company">Company</th>
+            <th data-key="title">Title</th>
+            <th data-key="ats">ATS</th>
+            <th data-key="status">Status</th>
+            <th data-key="match_score">Match %</th>
+            <th data-key="created_at">Added</th>
+            <th data-key="updated_at">Updated</th>
+          </tr></thead>
+          <tbody id="tracker-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= NETWORKING ================= -->
+  <section class="tab-panel" id="tab-networking" hidden>
+    <h1>Networking</h1>
+    <p class="subtitle">Contacts and referrals that could open a door.</p>
+    <section class="panel">
+      <h2>Your networking profile</h2>
+      <div id="net-profile-summary" style="font-size:13px; color:var(--muted)"></div>
+    </section>
+    <section class="panel">
+      <h2>Add a contact</h2>
+      <div class="row">
+        <div style="flex:1"><label>Name</label><input id="c-name" /></div>
+        <div style="flex:1"><label>Company</label><input id="c-company" /></div>
+        <div style="flex:1"><label>Role</label><input id="c-role" /></div>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label>Relationship</label><input id="c-relationship" placeholder="former colleague, recruiter, alum..." /></div>
+        <div style="flex:1"><label>LinkedIn URL</label><input id="c-linkedin" /></div>
+        <div style="flex:1"><label>Email</label><input id="c-email" /></div>
+      </div>
+      <label>Notes</label>
+      <textarea id="c-notes"></textarea>
+      <div class="row" style="margin-top:12px"><button class="primary" onclick="window.__pja.networking.addContact()">Add contact</button></div>
+    </section>
+    <section class="panel">
+      <h2>Contacts</h2>
+      <div class="table-wrap">
+        <table class="sheet">
+          <thead><tr><th>Name</th><th>Company</th><th>Role</th><th>Relationship</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="contacts-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= RESEARCH ================= -->
+  <section class="tab-panel" id="tab-research" hidden>
+    <h1>Research</h1>
+    <p class="subtitle">Claude-generated prep briefs, per job.</p>
+    <section class="panel">
+      <h2>Company &amp; role research</h2>
+      <label>Job</label>
+      <select id="research-job-select"></select>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" onclick="window.__pja.research.generate()">Generate research brief</button>
+      </div>
+      <pre id="research-output" style="margin-top:14px">Pick a job and generate a brief.</pre>
+    </section>
+  </section>
+
+  <!-- ================= ASSISTANT ================= -->
+  <section class="tab-panel" id="tab-assistant" hidden>
+    <h1>Assistant</h1>
+    <p class="subtitle">Ask about your pipeline.</p>
+    <section class="panel">
+      <h2>AI assistant</h2>
+      <p class="hint" style="margin:0 0 10px">
+        It knows your profile and application counts -- it won't invent details.
+      </p>
+      <div class="chat-log" id="chat-log"></div>
+      <div class="row" style="margin-top:12px">
+        <input id="chat-input" style="flex:1" placeholder="e.g. Which job should I prioritize?" />
+        <button class="primary" onclick="window.__pja.assistant.send()">Send</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section class="tab-panel" id="tab-profile" hidden>
+    <h1>Profile</h1>
+    <p class="subtitle">What Claude tailors from — it never invents beyond this.</p>
+
+    <section class="panel">
+      <h2>Start with your resume</h2>
+      <label class="dropzone" id="resume-drop">
+        <input type="file" id="resume-file" accept=".pdf,.docx,.txt" hidden />
+        <div class="dz-title">Drop your resume here, or click to choose a file</div>
+        <div class="hint">PDF, DOCX, or TXT · We fill in your details from it and only ask for what's missing.</div>
+      </label>
+      <div id="profile-checklist" class="checklist"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Your details</h2>
+      <div class="row">
+        <div style="flex:1"><label>Full name</label><input id="p-name" /></div>
+        <div style="flex:1"><label>Email</label><input id="p-email" /></div>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label>Phone</label><input id="p-phone" /></div>
+        <div style="flex:1"><label>LinkedIn URL</label><input id="p-linkedin" /></div>
+        <div style="flex:1"><label>Current location</label><input id="p-location" placeholder="City, Country" /></div>
+      </div>
+
+      <p class="section-label" style="margin-top:18px">Job preferences</p>
+      <label>Where do you want to work? (pick all that apply)</label>
+      <div class="chips" id="p-countries" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:6px">
+        <div style="flex:1"><label>Target job titles (comma-separated)</label><input id="p-titles" placeholder="e.g. Backend Engineer, Platform Engineer" /></div>
+        <div style="align-self:flex-end; padding-bottom:9px"><label class="toggle"><input type="checkbox" id="p-remote" checked /> Open to remote</label></div>
+      </div>
+
+      <p class="section-label" style="margin-top:18px">Application answers</p>
+      <label>Standard answers (work authorization, sponsorship needs, etc. -- reused verbatim, never guessed)</label>
+      <textarea id="p-answers" placeholder="e.g. Authorized to work in the US on OPT through ...; will require H-1B sponsorship in 2027"></textarea>
+      <label>Resume file path (on this machine, for the actual upload step)</label>
+      <input id="p-resume-path" placeholder="/Users/you/resume.pdf" />
+      <label>Resume text (filled from your upload -- edit if anything looks off)</label>
+      <textarea id="p-resume" placeholder="Paste your resume text here, or upload a file above..."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" onclick="window.__pja.profile.save()">Save profile</button>
+        <span id="profile-status" class="hint"></span>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="tab-panel" id="tab-settings" hidden>
+    <h1>Settings</h1>
+    <p class="subtitle">Integrations, tailoring behavior, and credentials.</p>
+    <section class="panel">
+      <p class="section-label">Resume optimization</p>
+      <label><input type="radio" name="opt-mode" value="honest" style="width:auto; display:inline-block" checked /> Honest -- reorder/rephrase existing resume content only</label>
+      <label><input type="radio" name="opt-mode" value="aggressive" style="width:auto; display:inline-block" /> Aggressive -- may also highlight adjacent/transferable skills</label>
+    </section>
+
+    <section class="panel">
+      <p class="section-label">Greenhouse integration</p>
+      <label>Board token or careers-page URL</label>
+      <input id="s-gh-token" placeholder="e.g. stripe — or paste any boards.greenhouse.io/… link and we'll take the slug" />
+    </section>
+
+    <section class="panel">
+      <p class="section-label">Email notifications</p>
+      <label><input type="checkbox" id="s-email-enabled" style="width:auto; display:inline-block" /> Email me when a fill needs manual attention</label>
+      <div class="row">
+        <div style="flex:1"><label>SMTP host</label><input id="s-smtp-host" /></div>
+        <div style="flex:1"><label>SMTP port</label><input id="s-smtp-port" type="number" value="587" /></div>
+      </div>
+      <div class="row">
+        <div style="flex:1"><label>SMTP username</label><input id="s-smtp-user" /></div>
+        <div style="flex:1"><label>SMTP password</label><input id="s-smtp-pass" type="password" placeholder="leave blank to keep current" /></div>
+        <div style="flex:1"><label>Notify email</label><input id="s-notify-email" /></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button onclick="window.__pja.settings.sendTestEmail()">Send test email</button>
+        <span id="smtp-status" class="hint"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <p class="section-label">Workday credentials</p>
+      <p class="hint" style="margin:0 0 10px">Encrypted at rest. Used to log in before filling a Workday posting for the matching company.</p>
+      <div class="row">
+        <div style="flex:1"><label>Company name (must match a Job's company)</label><input id="w-company" /></div>
+        <div style="flex:1"><label>Username / email</label><input id="w-username" /></div>
+        <div style="flex:1"><label>Password</label><input id="w-password" type="password" /></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button onclick="window.__pja.settings.addWorkdayCredential()">Add credential</button></div>
+      <table class="sheet" style="margin-top:12px">
+        <thead><tr><th>Company</th><th>Username</th><th></th></tr></thead>
+        <tbody id="workday-creds-body"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <p class="section-label">Public portfolio</p>
+      <label><input type="checkbox" id="s-portfolio-public" style="width:auto; display:inline-block" /> Make my portfolio publicly viewable</label>
+      <label>Slug</label>
+      <input id="s-portfolio-slug" placeholder="your-name" />
+      <div id="portfolio-link" style="margin-top:8px; font-size:12px"></div>
+    </section>
+
+    <div class="row">
+      <button class="primary" onclick="window.__pja.settings.save()">Save settings</button>
+      <span id="settings-status" class="hint"></span>
+    </div>
+  </section>
+
+</main>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/tabs.js"></script>
+</body>
+</html>

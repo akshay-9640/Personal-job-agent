@@ -1,0 +1,73 @@
+<!doctype html>
+<html><body>
+<h1>Mock application form</h1>
+
+<!-- Style 1: label[for] + input by id (Greenhouse-ish) -->
+<div class="field">
+  <label for="full_name_id">Full Name*</label>
+  <input id="full_name_id" type="text" required />
+</div>
+
+<div class="field">
+  <label for="email_id">Email</label>
+  <input id="email_id" type="email" required />
+</div>
+
+<div class="field">
+  <label for="phone_id">Phone</label>
+  <input id="phone_id" type="tel" />
+</div>
+
+<!-- Style 2: wrapping label (no explicit id/for) -->
+<div class="field">
+  <label>LinkedIn URL
+    <input type="text" name="linkedin" />
+  </label>
+</div>
+
+<!-- Style 3: label as a sibling, no for/wrapping (Lever custom-question style) -->
+<div class="application-question">
+  <div class="application-label">What's your desired salary?</div>
+  <div class="input-wrap">
+    <textarea name="salary_q"></textarea>
+  </div>
+</div>
+
+<!-- Select / dropdown -->
+<div class="field">
+  <label for="hear_id">How did you hear about us?</label>
+  <select id="hear_id">
+    <option value="">-- select --</option>
+    <option value="li">LinkedIn</option>
+    <option value="ref">Referral</option>
+    <option value="other">Other</option>
+  </select>
+</div>
+
+<!-- Radio group: sponsorship (the sensitive one, should NOT be auto-filled) -->
+<div class="application-question">
+  <div class="application-label">Will you now or in the future require visa sponsorship?</div>
+  <label for="spon_yes">Yes</label>
+  <input type="radio" id="spon_yes" name="sponsorship" value="yes" required />
+  <label for="spon_no">No</label>
+  <input type="radio" id="spon_no" name="sponsorship" value="no" required />
+</div>
+
+<!-- Single checkbox -->
+<div class="field">
+  <label for="agree_id">I agree to the terms</label>
+  <input type="checkbox" id="agree_id" name="agree" />
+</div>
+
+<!-- File upload, visually hidden behind a styled button (common pattern) -->
+<div class="field">
+  <label for="resume_id">Attach Resume/CV</label>
+  <input type="file" id="resume_id" style="display:none" />
+  <button type="button">Upload file</button>
+</div>
+
+<!-- Hidden field that should be ignored entirely -->
+<input type="hidden" name="csrf_token" value="abc123" />
+
+<button type="submit">Submit application</button>
+</body></html>
