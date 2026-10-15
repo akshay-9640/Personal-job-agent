@@ -14,6 +14,11 @@ export async function api(path, opts = {}) {
     headers: { "Content-Type": "application/json" },
     ...opts,
   });
+  if (res.status === 401) {
+    // Hosted with a login and the session ended: send the user to sign in again.
+    window.location.href = "/login?next=" + encodeURIComponent(window.location.pathname);
+    throw new Error("Signed out");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail || res.statusText);
   return data;

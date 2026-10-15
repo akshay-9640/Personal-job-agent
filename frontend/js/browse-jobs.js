@@ -83,7 +83,7 @@ export async function loadBoard(force = false) {
     feed = null;
     document.getElementById("bj-country-chips").innerHTML = "";
     if (/board token/i.test(e.message)) {
-      el.innerHTML = `<div class="hint">No job board connected yet. <a href="#" onclick="window.__pja.goTo('settings');return false">Add a Greenhouse board token in Settings</a> — for example <code>stripe</code> — and this turns into a ranked feed of every open role there.</div>`;
+      el.innerHTML = `<div class="hint">No job board connected yet. <a href="#" onclick="window.__pja.goTo('settings');return false">Add a Greenhouse board token in Settings</a> (for example <code>stripe</code>) and this turns into a ranked feed of every open role there.</div>`;
     } else {
       el.innerHTML = "";
       toast(e.message, true);
@@ -143,7 +143,7 @@ function renderFeed() {
   const rows = visibleFeed();
   const el = document.getElementById("bj-board-list");
   if (!rows.length) {
-    el.innerHTML = `<div class="hint">No roles match these filters${relevantOnly && feedMeta.ranked ? ' — try unticking "Relevant to my resume only"' : ""}.</div>`;
+    el.innerHTML = `<div class="hint">No roles match these filters${relevantOnly && feedMeta.ranked ? '. Try unticking "Relevant to my resume only"' : ""}.</div>`;
     return;
   }
   el.innerHTML = rows
@@ -202,7 +202,7 @@ export async function importJob(greenhouseJobId) {
     const item = feed?.find((j) => j.greenhouse_job_id === greenhouseJobId);
     if (item) item.already_imported = true;
     renderFeed();
-    toast("Imported — scoring it against your resume now");
+    toast("Imported, scoring it against your resume now");
     loadJobs();
   } catch (e) {
     toast(e.message, true);
@@ -218,7 +218,7 @@ async function loadJobs() {
   const jobs = await api(`/jobs${qs}`);
   const list = document.getElementById("bj-list");
   if (!jobs.length) {
-    list.innerHTML = `<p class="hint">${currentQuery ? "No jobs match that search." : "Nothing here yet — import roles from the feed above, or add one manually below."}</p>`;
+    list.innerHTML = `<p class="hint">${currentQuery ? "No jobs match that search." : "Nothing here yet. Import roles from the feed above, or add one manually below."}</p>`;
     return;
   }
 
@@ -268,7 +268,7 @@ function renderJobCard(job, app) {
   <div class="job-card">
     <div class="row between">
       <div>
-        <h3>${escapeHtml(job.title)} &mdash; ${escapeHtml(job.company)} <span class="badge ats">${job.ats}</span></h3>
+        <h3>${escapeHtml(job.title)} <span class="at">at ${escapeHtml(job.company)}</span> <span class="badge ats">${job.ats}</span></h3>
         <div class="meta"><a href="${job.url}" target="_blank" style="color:var(--muted)">${job.url}</a></div>
       </div>
       <span class="badge ${status}">${status}</span>
@@ -341,7 +341,7 @@ export async function addJob() {
       }),
     });
     ["j-company", "j-title", "j-url", "j-desc"].forEach((id) => (document.getElementById(id).value = ""));
-    toast("Job added — scoring it against your resume now");
+    toast("Job added, scoring it against your resume now");
     loadJobs();
   } catch (e) {
     toast(e.message, true);

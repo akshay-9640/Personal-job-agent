@@ -95,7 +95,7 @@ async function upload(file) {
     fill(data.profile);
     renderChecklist({ has_profile: true, missing: data.missing });
     const n = data.missing.length;
-    toast(n ? `Profile built from your resume — ${n} detail${n > 1 ? "s" : ""} still needed (see below)` : "Profile built from your resume — nothing missing");
+    toast(n ? `Profile built from your resume. ${n} detail${n > 1 ? "s" : ""} still needed (see below)` : "Profile built from your resume. Nothing missing");
     document.getElementById("profile-checklist").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     toast(e.message, true);
@@ -117,7 +117,7 @@ function renderChecklist({ has_profile, missing }) {
     return;
   }
   el.innerHTML =
-    `<div class="hint" style="margin-bottom:2px">Got your basics. A few more things applications will ask for — click one to jump to it:</div>` +
+    `<div class="hint" style="margin-bottom:2px">Got your basics. A few more things applications will ask for. Click one to jump to it:</div>` +
     missing
       .map(
         (m) => `<div class="check-item" data-field="${m.field}"><span>•</span><div><b>${escapeHtml(m.label)}</b><span class="why">${escapeHtml(m.why)}</span></div></div>`
@@ -154,7 +154,7 @@ export async function save() {
     fill(saved);
     renderChecklist(await api("/profile/completeness"));
     document.getElementById("profile-status").textContent = "Saved. Re-scoring your jobs against the new profile…";
-    toast("Profile saved — re-scoring your jobs");
+    toast("Profile saved, re-scoring your jobs");
   } catch (e) {
     toast(e.message, true);
   }

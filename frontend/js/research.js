@@ -5,7 +5,7 @@ export async function load() {
     const jobs = await api("/jobs");
     const select = document.getElementById("research-job-select");
     const previous = select.value;
-    select.innerHTML = jobs.map((j) => `<option value="${j.id}">${escapeHtml(j.title)} — ${escapeHtml(j.company)}</option>`).join("");
+    select.innerHTML = jobs.map((j) => `<option value="${j.id}">${escapeHtml(j.title)}, ${escapeHtml(j.company)}</option>`).join("");
     if (previous) select.value = previous;
     if (select.value && !select.dataset.bound) {
       select.dataset.bound = "1";

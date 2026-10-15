@@ -7,22 +7,24 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #f4f5fb;
+    --bg: #f4f6f9;
     --surface: #ffffff;
-    --surface-alt: #f7f8fd;
-    --border: #e6e8f5;
-    --text: #1f2338;
-    --muted: #6b7089;
-    --accent: #6d5ef8;
-    --accent-2: #4f46e5;
-    --accent-soft: #eeecff;
+    --surface-alt: #f7f9fb;
+    --border: #e1e6ed;
+    --text: #0a2540;
+    --muted: #5a6b7e;
+    --accent: #003366;
+    --accent-2: #003366;
+    --accent-soft: #e8eef6;
     --accent-contrast: #ffffff;
-    --good: #16a34a; --good-soft: #e8faf0;
-    --warn: #d97706; --warn-soft: #fff4e0;
-    --bad: #e11d48; --bad-soft: #fde8ee;
-    --info: #0ea5e9; --info-soft: #e6f7ff;
-    --shadow: 0 1px 2px rgba(30,35,70,.04), 0 4px 16px rgba(30,35,70,.06);
-    --radius: 14px;
+    --good: #1a7f37; --good-soft: #e9f6ec;
+    --warn: #9a6700; --warn-soft: #fff6e0;
+    --bad: #cf222e; --bad-soft: #fdecee;
+    --info: #0969da; --info-soft: #e8f1fd;
+    --shadow: 0 1px 2px rgba(10,37,64,.05);
+    --radius: 16px;      /* panels */
+    --radius-md: 12px;   /* cards inside panels, notices */
+    --radius-sm: 8px;    /* controls: inputs, buttons, code */
   }
   * { box-sizing: border-box; }
   body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -33,48 +35,53 @@
   .sidebar { width: 232px; flex: none; background: var(--surface); border-right: 1px solid var(--border);
     display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
   .brand { display: flex; align-items: center; gap: 10px; padding: 20px 18px 16px; }
-  .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--info));
+  .brand-mark { width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--accent);
     color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
-  .brand-name { font-weight: 700; font-size: 14px; }
-  .brand-sub { color: var(--muted); font-size: 11px; }
+  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { color: var(--muted); font-size: 12px; }
 
   nav.tabs { display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; flex: 1; overflow-y: auto; }
   nav.tabs button { border: none; background: none; color: var(--muted); padding: 10px 12px;
-    font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; border-radius: 10px;
+    font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; border-radius: var(--radius-sm);
     text-align: left; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-  nav.tabs button .tab-icon { font-size: 15px; }
   nav.tabs button:hover { background: var(--surface-alt); color: var(--text); }
-  nav.tabs button.active { color: var(--accent-2); background: var(--accent-soft); font-weight: 700; }
+  nav.tabs button.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
-  .sidebar-footer { padding: 14px 18px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
+  .sidebar-footer { padding: 14px 18px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sidebar-footer form { margin: 0; }
+  .sidebar-footer button { padding: 5px 10px; font-size: 12px; }
 
   .content { flex: 1; min-width: 0; }
   main { max-width: 1180px; margin: 0 auto; padding: 28px 32px 60px; display: grid; gap: 20px; }
   .tab-panel[hidden] { display: none; }
   .tab-panel { display: grid; gap: 20px; }
-  .tab-panel > h1 { margin: 0; font-size: 20px; }
-  .tab-panel > .subtitle { margin: -14px 0 0; color: var(--muted); font-size: 13px; }
+  .tab-panel > h1 { margin: 0; font-size: 26px; line-height: 1.1; letter-spacing: -0.025em; }
+  .tab-panel > .subtitle { margin: -12px 0 0; color: var(--muted); font-size: 14px; }
 
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 20px; box-shadow: var(--shadow); }
-  .panel h2 { margin: 0 0 14px; font-size: 15px; font-weight: 700; }
-  .section-label { margin: 0 0 10px; font-size: 12px; color: var(--accent-2); text-transform: uppercase;
-    letter-spacing: .04em; font-weight: 700; }
-  .hint { color: var(--muted); font-size: 12.5px; }
+  .panel h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .section-label { margin: 0 0 10px; font-size: 12px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .08em; font-weight: 600; }
+  .hint { color: var(--muted); font-size: 13px; }
   label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 500; }
-  input, textarea, select { width: 100%; padding: 9px 11px; border-radius: 9px;
+  input, textarea, select { width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
     border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font: inherit; }
-  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--surface);
+    box-shadow: 0 0 0 3px var(--accent-soft); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   input.compact { padding: 7px 10px; }
   textarea { min-height: 80px; resize: vertical; }
   button { cursor: pointer; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text); padding: 9px 15px; border-radius: 9px; font: inherit; font-weight: 600; font-size: 13px;
-    transition: filter .12s ease, transform .04s ease; }
-  button:hover { filter: brightness(0.97); }
-  button:active { transform: scale(.98); }
+    color: var(--text); padding: 9px 15px; border-radius: var(--radius-sm); font: inherit; font-weight: 600; font-size: 13px;
+    transition: background-color .12s ease-out, border-color .12s ease-out, transform .1s ease-out; }
+  button:hover { background: var(--surface-alt); }
+  button:active { transform: scale(.97); }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-  button.primary:hover { filter: brightness(1.06); }
-  button.danger { border-color: var(--bad-soft); color: var(--bad); background: var(--bad-soft); }
+  button.primary:hover { background: #0a2540; border-color: #0a2540; }
+  button.danger { border-color: var(--border); color: var(--bad); background: var(--surface); }
+  button.danger:hover { background: var(--bad-soft); border-color: var(--bad-soft); }
   button.ghost { border-color: transparent; background: none; font-weight: 500; }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -82,57 +89,58 @@
 
   .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
   .filter-bar input { flex: 1; min-width: 220px; }
+  .filter-bar .toggle input { flex: none; min-width: 0; }
   .toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--text);
     font-weight: 500; white-space: nowrap; cursor: pointer; }
   .toggle input { width: auto; margin: 0; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .chip { border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 5px 12px;
     border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-  .chip:hover { border-color: var(--accent); color: var(--accent-2); }
-  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-2); }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .chip .count { opacity: .65; font-weight: 500; margin-left: 4px; }
 
   .feed { margin-top: 14px; display: grid; gap: 8px; }
   .feed-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
-    border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
   .feed-row .title { font-weight: 600; font-size: 13.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .feed-row .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .feed-row.dim { opacity: .55; }
 
-  .dropzone { display: block; border: 2px dashed var(--accent); background: var(--accent-soft); border-radius: 12px;
+  .dropzone { display: block; border: 2px dashed rgba(0,51,102,.35); background: var(--accent-soft); border-radius: var(--radius-md);
     padding: 26px; text-align: center; cursor: pointer; margin: 0; color: var(--text); }
-  .dropzone.over { background: #e3e0ff; }
+  .dropzone.over { background: #dbe5f1; border-color: var(--accent); }
   .dz-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
   .checklist { margin-top: 12px; display: grid; gap: 8px; }
-  .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px;
-    background: var(--warn-soft); border: 1px solid #f5dfb3; font-size: 13px; cursor: pointer; }
-  .check-item.done { background: var(--good-soft); border-color: #bfe8cf; cursor: default; }
+  .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-md);
+    background: var(--warn-soft); border: 1px solid #f1dfae; font-size: 13px; cursor: pointer; }
+  .check-item.done { background: var(--good-soft); border-color: #c4e6cd; cursor: default; }
   .check-item b { display: block; }
   .check-item .why { color: var(--muted); font-size: 12px; }
   .needs-attention { border-color: var(--warn) !important; background: var(--warn-soft) !important; }
 
-  .hero { background: linear-gradient(135deg, var(--accent), var(--info)); color: #fff; border-radius: var(--radius);
-    padding: 26px 28px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
+  .hero { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 24px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center;
     gap: 20px; flex-wrap: wrap; }
-  .hero h2 { margin: 0 0 6px; font-size: 18px; }
-  .hero p { margin: 0; opacity: .92; font-size: 13.5px; }
-  .hero button { background: #fff; color: var(--accent-2); border-color: #fff; }
+  .hero .eyebrow { font-size: 12px; font-weight: 600; color: var(--warn); margin: 0 0 4px; }
+  .hero h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.015em; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+  .hero button { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hero button:hover { background: #0a2540; }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
-  .kpi-card { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px;
-    padding: 16px; background: var(--surface); box-shadow: var(--shadow); }
-  .kpi-card.tone-good { border-left-color: var(--good); }
-  .kpi-card.tone-warn { border-left-color: var(--warn); }
-  .kpi-card.tone-bad { border-left-color: var(--bad); }
-  .kpi-card.tone-muted { border-left-color: var(--muted); }
-  .kpi-card .value { font-size: 28px; font-weight: 800; }
-  .kpi-card .label { color: var(--muted); font-size: 12px; margin-top: 3px; font-weight: 500; }
+  .kpi-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--surface-alt); }
+  .kpi-card .value { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi-card.tone-good .value:not([data-zero]) { color: var(--good); }
+  .kpi-card.tone-bad .value:not([data-zero]) { color: var(--bad); }
+  .kpi-card .label { color: var(--muted); font-size: 13px; margin-top: 2px; font-weight: 500; }
 
   .jobs-list { display: grid; gap: 14px; }
-  .job-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); }
-  .job-card h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .job-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--surface); }
+  .job-card h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .job-card h3 .at { font-weight: 500; color: var(--muted); }
   .job-card .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
   .badge.draft { color: var(--muted); background: var(--surface-alt); }
   .badge.tailoring, .badge.filling, .badge.submitting { color: var(--warn); background: var(--warn-soft); }
   .badge.tailored { color: var(--info); background: var(--info-soft); }
@@ -140,10 +148,10 @@
   .badge.submitted { color: var(--good); background: var(--good-soft); }
   .badge.rejected { color: var(--muted); background: var(--surface-alt); }
   .badge.failed { color: var(--bad); background: var(--bad-soft); }
-  .badge.ats { color: var(--accent-2); background: var(--accent-soft); }
+  .badge.ats { color: var(--muted); background: var(--surface-alt); border: 1px solid var(--border); }
 
   .match-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .match-pill { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .match-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .match-pill.good { color: var(--good); background: var(--good-soft); }
   .match-pill.warn { color: var(--warn); background: var(--warn-soft); }
   .match-pill.bad { color: var(--bad); background: var(--bad-soft); }
@@ -153,39 +161,57 @@
   details { margin-top: 10px; }
   details.panel { margin-top: 0; }
   details.panel > summary { font-size: 14px; font-weight: 700; color: var(--text); }
-  summary { cursor: pointer; font-size: 13px; color: var(--accent-2); font-weight: 600; }
-  pre { white-space: pre-wrap; font-size: 12.5px; background: var(--surface-alt); padding: 12px; border-radius: 9px;
+  summary { cursor: pointer; font-size: 14px; color: var(--accent); font-weight: 600; }
+  pre { white-space: pre-wrap; font-size: 13px; background: var(--surface-alt); padding: 12px; border-radius: var(--radius-sm);
     border: 1px solid var(--border); }
-  .missing { color: var(--bad); font-size: 12px; background: var(--bad-soft); padding: 8px 10px; border-radius: 8px; margin-top: 8px; }
-  .error-text { color: var(--bad); font-size: 12px; margin-top: 8px; background: var(--bad-soft); padding: 8px 10px; border-radius: 8px; }
+  .missing { color: var(--bad); font-size: 13px; background: var(--bad-soft); padding: 8px 10px; border-radius: var(--radius-sm); margin-top: 8px; }
+  .error-text { color: var(--bad); font-size: 13px; margin-top: 8px; background: var(--bad-soft); padding: 8px 10px; border-radius: var(--radius-sm); }
   .toast { position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
-    border: 1px solid var(--text); padding: 11px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 10;
+    border: 1px solid var(--text); padding: 11px 16px; border-radius: var(--radius-md); font-size: 14px; display: none; z-index: 10;
     box-shadow: var(--shadow); max-width: 420px; }
-  img.screenshot { max-width: 100%; border-radius: 9px; border: 1px solid var(--border); margin-top: 8px; }
+  img.screenshot { max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 8px; }
 
   .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-  .kanban-col { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-alt); }
-  .kanban-col h4 { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); text-transform: uppercase;
-    letter-spacing: .03em; font-weight: 700; display: flex; justify-content: space-between; }
-  .kanban-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
-    font-size: 12.5px; margin-bottom: 7px; box-shadow: var(--shadow); }
+  .kanban-col { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--surface-alt); }
+  .kanban-col h4 { margin: 0 0 10px; font-size: 12px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .06em; font-weight: 600; display: flex; justify-content: space-between; }
+  .kanban-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px;
+    font-size: 13px; margin-bottom: 8px; box-shadow: var(--shadow); }
 
   table.sheet { width: 100%; border-collapse: collapse; font-size: 13px; }
   table.sheet th, table.sheet td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  table.sheet th { cursor: pointer; color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase;
-    letter-spacing: .02em; position: sticky; top: 0; background: var(--surface); }
-  table.sheet th:hover { color: var(--accent-2); }
+  table.sheet th { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .06em; position: sticky; top: 0; background: var(--surface); }
+  table.sheet th:hover { color: var(--accent); }
   table.sheet tbody tr:hover { background: var(--surface-alt); }
   .table-wrap { overflow-x: auto; }
 
   .chat-log { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; padding: 4px; }
-  .chat-msg { padding: 10px 14px; border-radius: 14px; font-size: 13px; max-width: 80%; }
+  .chat-msg { padding: 10px 14px; border-radius: var(--radius-md); font-size: 14px; max-width: 80%; }
   .chat-msg.user { background: var(--accent); color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
   .chat-msg.assistant { background: var(--surface-alt); border: 1px solid var(--border); justify-self: start;
     border-bottom-left-radius: 4px; }
 
   .tag-select { padding: 3px 8px; font-size: 12px; border-radius: 999px; }
-  code { background: var(--surface-alt); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+  code { background: var(--surface-alt); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+
+  /* Phones and small tablets: the sidebar becomes a scrollable top bar. */
+  @media (max-width: 860px) {
+    .shell { flex-direction: column; }
+    .sidebar { position: sticky; top: 0; z-index: 5; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,.92); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+    .brand { padding: 12px 16px 6px; }
+    nav.tabs { flex-direction: row; overflow-x: auto; padding: 4px 12px 10px; scrollbar-width: none; }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    nav.tabs button { padding: 8px 12px; }
+    .sidebar-footer { display: none; }
+    main { padding: 20px 16px 48px; }
+    .panel { padding: 16px; }
+    .tab-panel > h1 { font-size: 22px; }
+    .filter-bar input { min-width: 0; }
+    .chat-msg { max-width: 92%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -199,16 +225,17 @@
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-tab="dashboard" class="active"><span class="tab-icon">📊</span>Dashboard</button>
-    <button data-tab="browse-jobs"><span class="tab-icon">🔍</span>Browse Jobs</button>
-    <button data-tab="tracker"><span class="tab-icon">🗂️</span>Tracker</button>
-    <button data-tab="networking"><span class="tab-icon">🤝</span>Networking</button>
-    <button data-tab="research"><span class="tab-icon">🧭</span>Research</button>
-    <button data-tab="assistant"><span class="tab-icon">💬</span>Assistant</button>
-    <button data-tab="profile"><span class="tab-icon">👤</span>Profile</button>
-    <button data-tab="settings"><span class="tab-icon">⚙️</span>Settings</button>
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="browse-jobs">Browse Jobs</button>
+    <button data-tab="tracker">Tracker</button>
+    <button data-tab="networking">Networking</button>
+    <button data-tab="research">Research</button>
+    <button data-tab="assistant">Assistant</button>
+    <button data-tab="profile">Profile</button>
+    <button data-tab="settings">Settings</button>
   </nav>
-  <div class="sidebar-footer">Local-only. Nothing auto-submits.</div>
+  <div class="sidebar-footer"><span id="mode-note">Nothing auto-submits.</span>
+    <form id="signout" method="post" action="/logout" hidden><button type="submit" class="ghost">Sign out</button></form></div>
 </aside>
 <div class="content">
 <main>
@@ -227,7 +254,7 @@
   <!-- ================= BROWSE JOBS ================= -->
   <section class="tab-panel" id="tab-browse-jobs" hidden>
     <h1>Browse Jobs</h1>
-    <p class="subtitle">A live feed ranked against your resume — filter it down, then import what's worth pursuing.</p>
+    <p class="subtitle">A live feed ranked against your resume. Filter it down, then import what's worth pursuing.</p>
 
     <section class="panel">
       <div class="row between">
@@ -235,7 +262,7 @@
         <span class="hint" id="bj-rank-caption"></span>
       </div>
       <div class="filter-bar" style="margin-top:14px">
-        <input id="bj-feed-search" class="compact" placeholder="Filter titles or locations — e.g. backend, data, London…" />
+        <input id="bj-feed-search" class="compact" placeholder="Filter titles or locations, e.g. backend, data, London" />
         <label class="toggle"><input type="checkbox" id="bj-relevant-only" checked /> Relevant to my resume only</label>
         <button onclick="window.__pja.browseJobs.loadBoard(true)">Refresh</button>
         <button class="primary" onclick="window.__pja.browseJobs.importShown()">Import all shown</button>
@@ -262,13 +289,13 @@
           <select id="j-ats">
             <option value="greenhouse">Greenhouse</option>
             <option value="lever">Lever</option>
-            <option value="workday">Workday (partial support -- single step only)</option>
+            <option value="workday">Workday (partial support, single step only)</option>
           </select>
         </div>
       </div>
       <label>Posting URL</label>
       <input id="j-url" placeholder="https://boards.greenhouse.io/acme/jobs/12345 or https://jobs.lever.co/acme/..." />
-      <label>Job description (paste it -- used for tailoring and match scoring)</label>
+      <label>Job description (used for tailoring and match scoring)</label>
       <textarea id="j-desc"></textarea>
       <div class="row" style="margin-top:12px">
         <button class="primary" onclick="window.__pja.browseJobs.addJob()">Add job</button>
@@ -279,7 +306,7 @@
   <!-- ================= TRACKER ================= -->
   <section class="tab-panel" id="tab-tracker" hidden>
     <h1>Tracker</h1>
-    <p class="subtitle">Every application, by status — board or spreadsheet.</p>
+    <p class="subtitle">Every application by status, as a board or a spreadsheet.</p>
     <section class="panel">
       <div class="row between">
         <h2 style="margin:0">Application tracker</h2>
@@ -368,7 +395,7 @@
     <section class="panel">
       <h2>AI assistant</h2>
       <p class="hint" style="margin:0 0 10px">
-        It knows your profile and application counts -- it won't invent details.
+        It knows your profile and application counts, and won't invent details.
       </p>
       <div class="chat-log" id="chat-log"></div>
       <div class="row" style="margin-top:12px">
@@ -381,7 +408,7 @@
   <!-- ================= PROFILE ================= -->
   <section class="tab-panel" id="tab-profile" hidden>
     <h1>Profile</h1>
-    <p class="subtitle">What Claude tailors from — it never invents beyond this.</p>
+    <p class="subtitle">What Claude tailors from. It never invents beyond this.</p>
 
     <section class="panel">
       <h2>Start with your resume</h2>
@@ -414,11 +441,11 @@
       </div>
 
       <p class="section-label" style="margin-top:18px">Application answers</p>
-      <label>Standard answers (work authorization, sponsorship needs, etc. -- reused verbatim, never guessed)</label>
+      <label>Standard answers (work authorization, sponsorship needs, etc. Reused word for word, never guessed)</label>
       <textarea id="p-answers" placeholder="e.g. Authorized to work in the US on OPT through ...; will require H-1B sponsorship in 2027"></textarea>
       <label>Resume file path (on this machine, for the actual upload step)</label>
       <input id="p-resume-path" placeholder="/Users/you/resume.pdf" />
-      <label>Resume text (filled from your upload -- edit if anything looks off)</label>
+      <label>Resume text (filled from your upload; edit if anything looks off)</label>
       <textarea id="p-resume" placeholder="Paste your resume text here, or upload a file above..."></textarea>
       <div class="row" style="margin-top:12px">
         <button class="primary" onclick="window.__pja.profile.save()">Save profile</button>
@@ -433,14 +460,14 @@
     <p class="subtitle">Integrations, tailoring behavior, and credentials.</p>
     <section class="panel">
       <p class="section-label">Resume optimization</p>
-      <label><input type="radio" name="opt-mode" value="honest" style="width:auto; display:inline-block" checked /> Honest -- reorder/rephrase existing resume content only</label>
-      <label><input type="radio" name="opt-mode" value="aggressive" style="width:auto; display:inline-block" /> Aggressive -- may also highlight adjacent/transferable skills</label>
+      <label><input type="radio" name="opt-mode" value="honest" style="width:auto; display:inline-block" checked /> Honest: reorder and rephrase existing resume content only</label>
+      <label><input type="radio" name="opt-mode" value="aggressive" style="width:auto; display:inline-block" /> Aggressive: may also highlight adjacent, transferable skills</label>
     </section>
 
     <section class="panel">
       <p class="section-label">Greenhouse integration</p>
       <label>Board token or careers-page URL</label>
-      <input id="s-gh-token" placeholder="e.g. stripe — or paste any boards.greenhouse.io/… link and we'll take the slug" />
+      <input id="s-gh-token" placeholder="e.g. stripe, or paste any boards.greenhouse.io link and we'll take the slug" />
     </section>
 
     <section class="panel">

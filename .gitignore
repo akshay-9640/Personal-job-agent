@@ -9,3 +9,5 @@ venv/
 node_modules/
 .claude/
 .vscode/
+graphify-out/
+.pytest_cache/

@@ -38,3 +38,10 @@ document.getElementById("tabs").addEventListener("click", (e) => {
 });
 
 switchTab("dashboard");
+
+// Hosted with a login: show the sign-out button and say so in the footer.
+fetch("/session").then((r) => r.json()).then((s) => {
+  if (!s.auth) return;
+  document.getElementById("signout").hidden = false;
+  document.getElementById("mode-note").textContent = "Private. Nothing auto-submits.";
+}).catch(() => {});

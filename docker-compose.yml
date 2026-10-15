@@ -1,0 +1,18 @@
+# Run anywhere Docker runs:  cp backend/.env.example .env  (fill it in)  then  docker compose up -d
+# Your data (database + screenshots) lives in the job-agent-data volume and survives restarts.
+services:
+  job-agent:
+    build: .
+    env_file: .env
+    environment:
+      # Local docker on http://localhost: the cookie can't be HTTPS-only. Remove this line
+      # when a reverse proxy serves the app over HTTPS.
+      COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - job-agent-data:/data
+    restart: unless-stopped
+
+volumes:
+  job-agent-data:

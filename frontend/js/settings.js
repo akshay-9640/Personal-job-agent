@@ -17,7 +17,7 @@ function populate(s) {
   document.getElementById("s-smtp-host").value = s.smtp_host || "";
   document.getElementById("s-smtp-port").value = s.smtp_port || 587;
   document.getElementById("s-smtp-user").value = s.smtp_username || "";
-  document.getElementById("s-smtp-pass").placeholder = s.smtp_password_set ? "•••••• (set — leave blank to keep)" : "leave blank to keep current";
+  document.getElementById("s-smtp-pass").placeholder = s.smtp_password_set ? "•••••• (set, leave blank to keep)" : "leave blank to keep current";
   document.getElementById("s-notify-email").value = s.notify_email || "";
   document.getElementById("s-portfolio-public").checked = !!s.portfolio_public;
   document.getElementById("s-portfolio-slug").value = s.portfolio_slug || "";

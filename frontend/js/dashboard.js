@@ -49,7 +49,7 @@ function renderHero(stats, completeness) {
 
 function hero(title, body, buttonLabel, tab) {
   return `<div class="hero">
-    <div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p></div>
+    <div><p class="eyebrow">Next step</p><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p></div>
     <button onclick="window.__pja.goTo('${tab}')">${escapeHtml(buttonLabel)} →</button>
   </div>`;
 }
@@ -66,7 +66,7 @@ function render(stats) {
   ];
   document.getElementById("dash-kpis").innerHTML = cards
     .map(
-      (c) => `<div class="kpi-card${c.tone ? " tone-" + c.tone : ""}"><div class="value">${c.value}</div><div class="label">${c.label}</div></div>`
+      (c) => `<div class="kpi-card${c.tone ? " tone-" + c.tone : ""}"><div class="value"${c.value === 0 ? " data-zero" : ""}>${c.value}</div><div class="label">${c.label}</div></div>`
     )
     .join("");
 }
