@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#003366">
+<title>Personal Job Agent</title>
+<meta name="description" content="A self-hosted AI job-application agent: Claude scores and tailors applications, Playwright fills real ATS forms in dry-run mode, and you approve every submission. Includes an MCP server.">
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --line: rgba(10,37,64,.12); --ink: #0a2540;
+    --muted: rgba(10,37,64,.72); --faint: rgba(10,37,64,.52); --navy: #003366;
+    --ok: #1a7f37; --tint: #eaf1fb; --code: #0d1b2a;
+    --r-lg: 16px; --r-md: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--navy); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  nav.top { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  nav.top .wrap { display: flex; align-items: center; gap: 18px; height: 54px; overflow-x: auto; white-space: nowrap; }
+  nav.top b { font-size: 15px; margin-right: auto; }
+  nav.top a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav.top a:hover { color: var(--ink); }
+  section { padding: 56px 0 8px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 16px; max-width: 17ch; }
+  h1 span { color: var(--faint); }
+  h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 8px; }
+  h3 { margin: 0 0 6px; font-size: 16px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); max-width: 64ch; margin: 0 0 20px; font-size: 17px; }
+  .sub { color: var(--muted); max-width: 64ch; margin: 0 0 24px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-block; background: var(--navy); color: #fff; text-decoration: none; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; transition: transform .1s ease-out; border: 0; cursor: pointer; }
+  .btn:active { transform: scale(.97); }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; box-shadow: 0 1px 2px rgba(10,37,64,.04); min-width: 0; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .shot { margin-top: 32px; border-radius: var(--r-lg); border: 1px solid var(--line); overflow: hidden; background: var(--card); box-shadow: 0 1px 2px rgba(10,37,64,.04); }
+  .shot img { width: 100%; display: block; }
+
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+  @media (max-width: 860px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow .card { padding: 16px; }
+  .flow .card small { display: block; font-size: 12px; font-weight: 600; color: var(--faint); margin-bottom: 4px; }
+  .flow .card b { display: block; margin-bottom: 4px; }
+  .flow .card p { font-size: 14px; }
+  .flow .you { border-color: rgba(0,51,102,.4); background: var(--tint); }
+
+  .gallery { display: grid; gap: 20px; }
+  .gallery .row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .gallery .row2 { grid-template-columns: minmax(0, 1fr); } }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; display: block; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card); }
+  .gallery figcaption { color: var(--faint); font-size: 14px; margin-top: 8px; }
+  .phone { max-width: 260px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e6f4ea; color: var(--ok); margin-bottom: 8px; }
+  .tag.ai { background: var(--tint); color: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; white-space: nowrap; }
+  td:last-child { color: var(--muted); }
+  .tablewrap { overflow-x: auto; }
+  pre.code { margin: 0; background: var(--code); color: #d6e2f0; border-radius: var(--r-md); padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  ul.plain { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  ul.plain li { margin-bottom: 4px; }
+  .note { color: var(--faint); font-size: 14px; margin: 10px 0 0; }
+  footer { padding: 48px 0 64px; color: var(--faint); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <b>Personal Job Agent</b>
+    <a href="#how">How it works</a>
+    <a href="#screens">Screens</a>
+    <a href="#safety">Safety</a>
+    <a href="#mcp">MCP</a>
+    <a href="#host">Self-host</a>
+    <a href="https://github.com/akshay-9640/Personal-job-agent" target="_blank" rel="noreferrer">GitHub</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section style="padding-top:64px">
+    <h1><span>Apply with AI,</span> without losing control.</h1>
+    <p class="lede">A self-hosted job-application agent. Claude scores each posting against your resume and drafts a tailored resume, cover letter and answers; Playwright fills the real application form on the employer's ATS in dry-run mode; you review a screenshot and submit yourself. An MCP server lets Claude Desktop or Claude Code drive your pipeline too.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/akshay-9640/Personal-job-agent" target="_blank" rel="noreferrer">View the code</a>
+      <a class="btn ghost" href="#host">Run your own</a>
+    </div>
+    <div class="shot"><img src="assets/dashboard.png" alt="Job Agent dashboard: next-step notice and pipeline overview with jobs tracked, submitted and failed" width="1280" height="800"></div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">The model does the slow parts. The steps that commit you to anything stay with you.</p>
+    <div class="flow">
+      <div class="card"><small>Step 1</small><b>Add a job</b><p>Paste a Greenhouse, Lever or Workday posting, or import from a ranked Greenhouse board feed.</p></div>
+      <div class="card"><small>Step 2</small><b>Score</b><p>A fast Claude model rates the match 0 to 100 against your resume, with reasons.</p></div>
+      <div class="card"><small>Step 3</small><b>Tailor</b><p>A quality Claude model re-emphasizes your real experience. It never invents any.</p></div>
+      <div class="card"><small>Step 4</small><b>Fill (dry run)</b><p>Playwright fills the live form, flags anything it could not fill, and screenshots it.</p></div>
+      <div class="card you"><small>Step 5</small><b>You submit</b><p>Review the screenshot and the drafts, then submit yourself. Nothing auto-submits.</p></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2>The dashboard</h2>
+    <p class="sub">Shown with fictional demo data.</p>
+    <div class="gallery">
+      <figure><img src="assets/browse-jobs.png" alt="Browse Jobs: saved postings with match scores, status, and tailored resume, cover letter and answers" loading="lazy" width="1280" height="800">
+        <figcaption>Each job with its match score, status, and the drafts Claude prepared.</figcaption></figure>
+      <div class="row2">
+        <figure><img src="assets/tracker.png" alt="Tracker board with columns per application status" loading="lazy" width="1280" height="800">
+          <figcaption>Tracker: every application by status, as a board or a spreadsheet.</figcaption></figure>
+        <figure><img class="phone" src="assets/mobile.png" alt="The dashboard on a phone" loading="lazy" width="390" height="760">
+          <figcaption>Works on a phone.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <h2>Safety rails, on by default</h2>
+    <p class="sub">An agent that applies for jobs in your name has to be conservative. These are not settings you remember to turn on.</p>
+    <div class="grid3">
+      <div class="card"><h3>Nothing auto-submits</h3><p>DRY_RUN fills and screenshots but never clicks Submit. Real submission needs a separate flag and your approval per job.</p></div>
+      <div class="card"><h3>No guessing on legal questions</h3><p>Radio and checkbox questions, the shape of "Are you authorized to work?" and "Will you need sponsorship?", are never auto-answered.</p></div>
+      <div class="card"><h3>Honest tailoring</h3><p>The model may reorder and rephrase your resume, but cannot add employers, titles, dates or skills you don't have. Gaps are flagged for you.</p></div>
+      <div class="card"><h3>Private by design</h3><p>Self-hosted for one person, behind a password. Stored ATS and email passwords are encrypted at rest.</p></div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <h2>Use it from Claude (MCP)</h2>
+    <p class="sub">A built-in MCP server lets Claude Desktop, Claude Code or any MCP client work with your pipeline: "which strong matches haven't I tailored yet?", "add this posting", "show me the cover letter for job 12".</p>
+    <div class="card">
+      <div class="tablewrap"><table>
+        <tr><td>pipeline_overview</td><td>Counts by status, average match score, submitted this week</td></tr>
+        <tr><td>list_jobs</td><td>Saved jobs, filterable by text, status and minimum match score</td></tr>
+        <tr><td>get_application</td><td>Score, tailored resume, cover letter, answers, fields still needing you</td></tr>
+        <tr><td>profile_summary, list_contacts</td><td>Your preferences and networking contacts</td></tr>
+        <tr><td>add_job, add_contact</td><td>Save a posting (scored automatically) or a contact</td></tr>
+        <tr><td>tailor_application, research_company</td><td>The Claude steps, same code as the dashboard buttons</td></tr>
+      </table></div>
+      <p class="note">Deliberately not exposed: filling or submitting real application forms, stored credentials, settings, email and deletes. Those stay with you in the dashboard. Local use is over stdio; hosted use is Streamable HTTP at <code>/mcp</code> behind a bearer token.</p>
+    </div>
+  </section>
+
+  <section id="host">
+    <h2>Run your own</h2>
+    <p class="sub">It drives a real browser and keeps your data in a database file, so it runs as a small always-on service, not on a serverless platform. Any Docker host works.</p>
+    <div class="two">
+      <div class="card">
+        <h3 style="margin-bottom:12px">On your machine or any server</h3>
+        <pre class="code">git clone https://github.com/akshay-9640/Personal-job-agent
+cd Personal-job-agent
+cp backend/.env.example .env
+# set ANTHROPIC_API_KEY, SECRET_KEY,
+# a long APP_PASSWORD, optional MCP_TOKEN
+docker compose up -d   # http://localhost:8000</pre>
+      </div>
+      <div class="card">
+        <h3>What you get</h3>
+        <ul class="plain">
+          <li>Sign-in page with a signed, HTTP-only session cookie and rate-limited attempts</li>
+          <li>Headless Chromium in the container for form filling</li>
+          <li>Database and screenshots on a persistent <code>/data</code> volume</li>
+          <li>Works on Railway, Render with a disk, Fly.io or a small VPS</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Under the hood</h2>
+    <div class="card"><ul class="plain">
+      <li>Python, FastAPI, SQLModel and SQLite; a no-build HTML and JavaScript dashboard</li>
+      <li>Claude API with model tiering: a fast model for scoring, a quality model for tailoring</li>
+      <li>Playwright with a generic DOM form scanner shared by the Greenhouse, Lever and Workday modules</li>
+      <li>MCP SDK 2.x (stdio and Streamable HTTP); offline tests for sign-in, sessions and every MCP tool</li>
+    </ul></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Screens use fictional demo data. Source: <a href="https://github.com/akshay-9640/Personal-job-agent" target="_blank" rel="noreferrer">github.com/akshay-9640/Personal-job-agent</a>
+</footer>
+</body>
+</html>
